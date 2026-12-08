@@ -23,6 +23,7 @@
   "overrides": {
     "@start9labs/start-sdk": "$@start9labs/start-sdk",
     "eslint": "10.12.0",
-    "minimatch": "11.0.11"
+    "minimatch": "11.0.11",
+    "cross-spawn": "7.1.1"
   }
 }
