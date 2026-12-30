@@ -24,6 +24,7 @@ jobs:
   # `make print-TARGETS` fails and we fall back to a single-entry matrix
   # that runs plain `make` on one runner — same as the legacy single-job build.
   DiscoverMatrix:
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.discover.outputs.matrix }}
@@ -70,11 +71,13 @@ jobs:
   # QEMU). Empty target (fallback path) -> x86.
   BuildMatrix:
     needs: DiscoverMatrix
+    timeout-minutes: 120
     runs-on: ${{ (matrix.target == 'arm' || matrix.target == 'arm64' || matrix.target == 'aarch64' || endsWith(matrix.target, '-arm') || endsWith(matrix.target, '-arm64') || endsWith(matrix.target, '-aarch64')) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         target: ${{ fromJson(needs.DiscoverMatrix.outputs.matrix) }}
     steps:

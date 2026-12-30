@@ -43,6 +43,7 @@ jobs:
   # that runs plain `make` on one runner — same wall time as the legacy
   # single-job build, plus a small artifact handoff cost.
   DiscoverMatrix:
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.discover.outputs.matrix }}
@@ -107,11 +108,13 @@ jobs:
     # (`arm`) and per-variant leaves (`<variant>-arm`, e.g. generic-arm). x86 and
     # riscv targets stay on x86 (riscv still emulates under QEMU). Empty target
     # (fallback path) -> x86.
+    timeout-minutes: 120
     runs-on: ${{ (matrix.target == 'arm' || matrix.target == 'arm64' || matrix.target == 'aarch64' || endsWith(matrix.target, '-arm') || endsWith(matrix.target, '-arm64') || endsWith(matrix.target, '-aarch64')) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         target: ${{ fromJson(needs.DiscoverMatrix.outputs.matrix) }}
     steps:
@@ -170,6 +173,7 @@ jobs:
 
   Publish:
     needs: BuildMatrix
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: write
